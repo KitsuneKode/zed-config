@@ -104,4 +104,4 @@ Before symlinking, back up each fork's current file (for example `keybindings.js
 
 ## Settings worth copying between editors
 
-From the Cursor and Devin settings, these match what Zed already does and are worth keeping in every fork: relative line numbers, sticky scroll, bracket pair colours, format on save, `telemetry.telemetryLevel: "off"`, and the NvChad Tokyonight theme with `material-icon-theme`. Cursor and Devin use MonoLisa as the editor font while Zed uses DankMono Nerd Font Mono; pick one if you want the editors to look the same.
+From the Cursor and Devin settings, these match what Zed already does and are worth keeping in every fork: relative line numbers, sticky scroll, bracket pair colours, format on save, and `telemetry.telemetryLevel: "off"`. The look differs between the editors. Cursor and Devin use the NvChad Tokyonight theme with `material-icon-theme`, while Zed uses `NvChad Tokyodark` with `Warm Charmed Icons`. Cursor and Devin use MonoLisa as the editor font, while Zed uses DankMono Nerd Font Mono. Pick one theme, icon set and font if you want the editors to look the same.

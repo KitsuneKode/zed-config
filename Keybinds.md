@@ -174,7 +174,6 @@ With no file open (empty pane): `space space`, `space f f`, `space f r`, `space 
 | `space g g` (git panel) | `space g s` |
 | `space g l` (lazygit) | `space g g` |
 | `space g h` (git graph) | `space g l` |
-| `:` (command palette) | `:` is the vim command line; palette is `ctrl-shift-p` |
 | `ctrl-h/j/k/l` in every context | Only vim normal mode and panel lists; terminal and insert mode get their usual keys back |
 
 ## Known trade-offs
