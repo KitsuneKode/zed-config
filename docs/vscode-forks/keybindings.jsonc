@@ -1,0 +1,146 @@
+// Shared keybindings for Cursor, Devin and Antigravity IDE with vscode-neovim,
+// mirroring the Zed config's Ctrl layer. Merged by hand (not symlinked) into:
+//   Cursor:          ~/.config/Cursor/User/profiles/-a31d786/keybindings.json
+//   Devin:           ~/.config/Devin - Next/User/keybindings.json
+// Not applied yet:
+//   Antigravity IDE: ~/.config/Antigravity IDE/User/keybindings.json
+//
+// Assumes vscode-neovim.ctrlKeysForNormalMode = ["d","u","n","i","o"], so
+// every other Ctrl key reaches VS Code (and these bindings) first.
+[
+  // --- Pane focus: ctrl-hjkl in vim normal mode only (same as Zed) ---
+  // Insert/visual mode and the terminal keep their usual ctrl-h/j/k/l,
+  // so Cursor's ctrl+k inline edit and ctrl+l chat still work there.
+  {
+    "key": "ctrl+h",
+    "command": "workbench.action.navigateLeft",
+    "when": "editorTextFocus && neovim.mode == normal",
+  },
+  {
+    "key": "ctrl+j",
+    "command": "workbench.action.navigateDown",
+    "when": "editorTextFocus && neovim.mode == normal",
+  },
+  {
+    "key": "ctrl+k",
+    "command": "workbench.action.navigateUp",
+    "when": "editorTextFocus && neovim.mode == normal",
+  },
+  {
+    "key": "ctrl+l",
+    "command": "workbench.action.navigateRight",
+    "when": "editorTextFocus && neovim.mode == normal",
+  },
+
+  // Same keys in the explorer / source control side bar and the problems
+  // panel, but never while typing in a filter box or in the terminal.
+  {
+    "key": "ctrl+h",
+    "command": "workbench.action.navigateLeft",
+    "when": "(sideBarFocus || panelFocus) && !inputFocus && !terminalFocus",
+  },
+  {
+    "key": "ctrl+j",
+    "command": "workbench.action.navigateDown",
+    "when": "(sideBarFocus || panelFocus) && !inputFocus && !terminalFocus",
+  },
+  {
+    "key": "ctrl+k",
+    "command": "workbench.action.navigateUp",
+    "when": "(sideBarFocus || panelFocus) && !inputFocus && !terminalFocus",
+  },
+  {
+    "key": "ctrl+l",
+    "command": "workbench.action.navigateRight",
+    "when": "(sideBarFocus || panelFocus) && !inputFocus && !terminalFocus",
+  },
+
+  // --- Move lines (same keys as Zed) ---
+  // alt+j / alt+k in normal and visual mode, J / K in visual mode. Sent to
+  // Neovim, where LazyVim's own <A-j> / <A-k> maps do the move, so undo and
+  // the visual selection stay in sync. Normal-mode J (join) / K (hover) stay.
+  {
+    "key": "alt+j",
+    "command": "vscode-neovim.send",
+    "args": "<A-j>",
+    "when": "editorTextFocus && (neovim.mode == normal || neovim.mode == visual)",
+  },
+  {
+    "key": "alt+k",
+    "command": "vscode-neovim.send",
+    "args": "<A-k>",
+    "when": "editorTextFocus && (neovim.mode == normal || neovim.mode == visual)",
+  },
+  {
+    "key": "shift+j",
+    "command": "vscode-neovim.send",
+    "args": "<A-j>",
+    "when": "editorTextFocus && neovim.mode == visual",
+  },
+  {
+    "key": "shift+k",
+    "command": "vscode-neovim.send",
+    "args": "<A-k>",
+    "when": "editorTextFocus && neovim.mode == visual",
+  },
+
+  // --- Terminal toggle on ctrl+/ (Zed, LazyVim and the extra's <c-/>) ---
+  // Without a `when`, the first press also works before any terminal exists.
+  // Toggle comment is gcc / gc in vim. If a fork's chat input needs ctrl+/,
+  // add "when": "editorTextFocus || terminalFocus || !inputFocus" and check
+  // the result in the Keyboard Shortcuts UI.
+  {
+    "key": "ctrl+/",
+    "command": "workbench.action.terminal.toggleTerminal",
+  },
+
+  // --- ctrl+s in insert mode: save, then back to normal (same as Zed) ---
+  {
+    "key": "ctrl+s",
+    "command": "runCommands",
+    "args": {
+      "commands": ["workbench.action.files.save", "vscode-neovim.escape"],
+    },
+    "when": "neovim.mode == insert",
+  },
+
+  // --- Splits (already in your Cursor and Devin files) ---
+  {
+    "key": "ctrl+shift+\\",
+    "command": "workbench.action.splitEditor",
+  },
+  {
+    "key": "ctrl+alt+down",
+    "command": "workbench.action.splitEditorToBelowGroup",
+  },
+  {
+    "key": "ctrl+alt+up",
+    "command": "workbench.action.splitEditorToAboveGroup",
+  },
+  {
+    "key": "ctrl+alt+,",
+    "command": "workbench.action.splitEditorToLeftGroup",
+  },
+  {
+    "key": "ctrl+alt+.",
+    "command": "workbench.action.splitEditorToRightGroup",
+  },
+
+  // --- Terminal: shift+enter sends a newline to CLI agents ---
+  {
+    "key": "shift+enter",
+    "command": "workbench.action.terminal.sendSequence",
+    "args": { "text": "\u001b\r" },
+    "when": "terminalFocus",
+  },
+
+  // --- Fork-specific, uncomment only in that fork's file ---
+  // Devin: ctrl+k opens the Devin command prompt. If you use it, move it to
+  // the TOP of the file: later entries win, so the normal-mode ctrl+k pane
+  // move above must come after it.
+  // { "key": "ctrl+k", "command": "devin.prioritized.command.open" },
+  //
+  // Cursor: new agent chat on ctrl+shift+i (from your Cursor profile).
+  // { "key": "ctrl+shift+i", "command": "composer.newAgentChat" },
+  // { "key": "ctrl+shift+l", "command": "-composer.newAgentChat" },
+]

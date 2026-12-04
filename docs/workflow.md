@@ -2,39 +2,39 @@
 
 ## Daily editing
 
-1. **Open / find** — `space space` (file finder); `space /` (project search).
-2. **Navigate code** — Vim motions; `K` hover; `]d` / `[d` for diagnostics.
-3. **Refactor in one file** — `ctrl-k` inline assist on selection.
-4. **Multi-file work** — `space a` agent panel; add context with `ctrl-shift-l` or panel actions.
-5. **Run project** — `space r d` dev, `space r t` test; `space r r` for build/lint/typecheck when scripts exist.
-6. **Review Git** — Git panel, project diff, or `space g` lazygit when you want a terminal UI.
-7. **Everything else** — `space ;` command palette (multibuffers, git graph, outline, settings).
+1. **Find**: `space space` (files), `space /` (project search), `space s s` (symbols in file).
+2. **Navigate code**: vim motions, `K` hover, `g d` definition, `g r r` references, `] d` / `[ d` diagnostics.
+3. **Refactor in one file**: `space c r` rename, `space c a` code action, or select in visual mode and `ctrl-k` for an inline AI edit.
+4. **Multi-file work**: `space a a` agent panel; send context with `space a t` (or `ctrl-l` in visual mode).
+5. **Run the project**: `space r d` dev, `space r t` test, `space r r` for build, typecheck and lint.
+6. **Review git**: `space g s` git panel, `space g d` project diff, `space g g` lazygit for history work.
+7. **Everything else**: `ctrl-shift-p` command palette.
 
 ## Agent workflow
 
-1. **Scope context** — selection, file, or terminal output into the thread.
-2. **Ask for a bounded change** — one feature or fix per thread when possible.
-3. **Review diffs** — accept/reject in editor; do not auto-allow all tools.
-4. **Verify** — run `space r t` or `space r c` after substantive edits.
-5. **Iterate** — paste failures or logs back into the agent thread.
-6. **Revert if needed** — Git panel or `lazygit` before starting a new thread.
-
-Tool runs use **confirm** by default (`agent.tool_permissions.default`). Approve terminal and write tools deliberately.
+1. **Commit first** so the agent's changes are easy to review and revert.
+2. **Scope context**: a selection (`space a t`), a file, or terminal output.
+3. **Ask for a bounded change**: one feature or fix per thread.
+4. **Review diffs**: most tools are set to `allow` (terminal, edit, write, fetch), so the review happens on the diff, not on each tool call. `move_path` and unlisted tools still ask.
+5. **Verify**: `space r t` after real edits, plus `space r r` for typecheck or lint.
+6. **Iterate**: paste failures back into the thread.
+7. **Revert if needed**: git panel (`space g s`) or lazygit (`space g g`).
 
 ## When to use what
 
-| Goal | Prefer |
-|------|--------|
+| Goal | Use |
+|------|-----|
 | Rename / format / code action | `space c r` / `space c f` / `space c a` |
-| All errors in project | `space d` → multibuffer |
-| Find references | `g r` (Vim default) or palette |
-| Long-running dev server | `space r d` (task, dedicated terminal) |
-| Quick Git graph / blame | Command palette → Git features |
-| Project-specific agent rules | Repo `AGENTS.md`, not this config |
+| All errors in the project | `space x x` (multibuffer) |
+| Find references | `g r r` (stock vim) |
+| Long-running dev server | `space r d` (own terminal) |
+| Git graph / blame | `space g l` / `space g b` |
+| Quick shell | `ctrl-/` toggles the terminal |
+| Project-specific agent rules | The project's own `AGENTS.md`, not this config |
 
-## Validate after editing config
+## After editing this config
 
-1. Reload Zed.
-2. Help → Show Logs (no keymap/settings parse errors).
-3. `dev: open key context view` on a binding that misbehaves.
-4. Spawn each `space r *` task once in a repo that defines the scripts.
+1. Run the JSONC parse check from the README.
+2. `tail -n 50 ~/.local/share/zed/logs/Zed.log` for keymap or settings errors.
+3. `dev: open key context view` on any binding that misbehaves.
+4. Update `Keybinds.md` in the same commit.

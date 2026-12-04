@@ -1,26 +1,87 @@
-// Zed keymap — zed-first, small space leader, which-key friendly
-// https://zed.dev/docs/key-bindings
+// Zed keymap, three layers so Zed feels like Cursor / Devin + LazyVim:
+//   1. Ctrl keys   = base_keymap "Cursor" (VS Code semantics). Mostly left alone.
+//   2. space       = LazyVim-style leader in vim normal/visual mode.
+//   3. vim motions = stock Zed vim (ctrl-w hjkl, gc, ]b/[b, :%s, ...).
+// Cheat sheet: Keybinds.md. Docs: https://zed.dev/docs/key-bindings
+//
+// Context note: `!AgentPanel` / `!AcpThread` exclude the whole agent panel
+// (Zed checks negations against every parent context).
 [
-  // --- Pane focus (ctrl-hjkl everywhere useful) ---
+  // --- Pane focus: ctrl-hjkl only in vim normal mode and non-editing panels ---
+  // In visual mode the Cursor keys stay: ctrl-k = inline assist,
+  // ctrl-l = add selection to agent. In insert mode stock vim owns ctrl-k
+  // (digraph); use ctrl-x ctrl-a there. Terminal keeps shell readline keys.
+  // ctrl-w h/j/k/l also works everywhere vim is active (stock vim).
   {
-    "context": "Dock || Terminal || Editor",
+    "context": "Editor && VimControl && vim_mode == normal && !menu && !AgentPanel && !AcpThread",
     "bindings": {
       "ctrl-h": "workspace::ActivatePaneLeft",
       "ctrl-j": "workspace::ActivatePaneDown",
       "ctrl-k": "workspace::ActivatePaneUp",
       "ctrl-l": "workspace::ActivatePaneRight",
+    },
+  },
+  {
+    "context": "(ProjectPanel && not_editing) || (OutlinePanel && not_editing) || (GitPanel && ChangesList && !GitBranchSelector && !GitRepositorySelector)",
+    "bindings": {
+      "ctrl-h": "workspace::ActivatePaneLeft",
+      "ctrl-j": "workspace::ActivatePaneDown",
+      "ctrl-k": "workspace::ActivatePaneUp",
+      "ctrl-l": "workspace::ActivatePaneRight",
+    },
+  },
+
+  // --- ctrl-/ toggles the terminal (same as Cursor, Devin and LazyVim) ---
+  // Not bound in the agent panel, where Cursor's ctrl-/ opens the model selector.
+  // Toggle comment is `g c c` (line) / `g c` (selection) in vim.
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-/": "terminal_panel::Toggle",
+    },
+  },
+  {
+    "context": "Editor && mode == full && !AgentPanel && !AcpThread",
+    "bindings": {
+      "ctrl-/": "terminal_panel::Toggle",
+    },
+  },
+  {
+    "context": "Terminal && !AgentPanel",
+    "bindings": {
       "ctrl-/": "terminal_panel::Toggle",
     },
   },
 
-  // --- Save + leader prefix ---
+  // --- Normal mode: save, recentred scrolling, sidebar, leader prefix ---
+  // `:` is Zed's vim command line (:w, :42, :%s). Command palette: ctrl-shift-p.
   {
     "context": "vim_mode == normal && !menu",
     "bindings": {
       "ctrl-s": "workspace::Save",
-      ":": "command_palette::Toggle",
       // Free space as leader prefix for which-key (default is vim::WrappingRight)
       "space": null,
+      // VS Code sidebar toggle (vscode-neovim does not pass ctrl-b to nvim either)
+      "ctrl-b": "workspace::ToggleLeftDock",
+      "ctrl-d": [
+        "action::Sequence",
+        ["vim::ScrollDown", "editor::ScrollCursorCenter"],
+      ],
+      "ctrl-u": [
+        "action::Sequence",
+        ["vim::ScrollUp", "editor::ScrollCursorCenter"],
+      ],
+      "n": [
+        "action::Sequence",
+        ["vim::MoveToNextMatch", "editor::ScrollCursorCenter"],
+      ],
+      "shift-n": [
+        "action::Sequence",
+        ["vim::MoveToPreviousMatch", "editor::ScrollCursorCenter"],
+      ],
+      // Move line down / up (LazyVim alt-j / alt-k). J (join) and K (hover) stay stock.
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
     },
   },
   {
@@ -33,43 +94,90 @@
   {
     "context": "vim_mode == visual && !menu",
     "bindings": {
+      "space": null,
       "ctrl-s": [
         "action::Sequence",
         ["vim::SwitchToNormalMode", "workspace::Save"],
       ],
+      // Move the selected lines down / up. Replaces visual-mode J (join) and
+      // K (hover); normal-mode J / K stay stock. alt-j / alt-k as in LazyVim.
+      "shift-j": "editor::MoveLineDown",
+      "shift-k": "editor::MoveLineUp",
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
     },
   },
 
-  // --- Leader + tab nav (editor only — avoids stealing keys from panels) ---
+  // --- Leader (LazyVim names) + tab nav, editor only so panels keep their keys ---
+  // Stock vim already has ]b / [b for next / previous tab.
   {
     "context": "Editor && VimControl && !VimWaiting && !menu",
     "bindings": {
       "shift-h": "pane::ActivatePreviousItem",
       "shift-l": "pane::ActivateNextItem",
+
+      // Files / search
       "space space": "file_finder::Toggle",
+      "space f f": "file_finder::Toggle",
+      "space f r": "projects::OpenRecent",
+      "space f t": "workspace::NewTerminal",
+      "space f T": "workspace::NewCenterTerminal",
       "space /": "workspace::NewSearch",
+      "space s g": "workspace::NewSearch",
+      "space ,": "tab_switcher::Toggle",
       "space e": "project_panel::ToggleFocus",
-      "space a": "agent::ToggleFocus",
-      "space t t": "workspace::NewTerminal",
-      "space t f": "workspace::NewCenterTerminal",
+
+      // Buffers / windows
+      "space b d": "pane::CloseActiveItem",
+      "space b o": "pane::CloseOtherItems",
+      "space |": "pane::SplitRight",
+      "space -": "pane::SplitDown",
+
+      // Code
       "space c a": "editor::ToggleCodeActions",
       "space c r": "editor::Rename",
-      "space d": "diagnostics::Deploy",
-      // Git group — palette: git graph / git diff / git panel
-      "space g g": "git_panel::ToggleFocus",
-      "space g h": "git_graph::Open",
+      "space c f": "editor::Format",
+      "space s s": "outline::Toggle",
+      "space s S": "project_symbols::Toggle",
+      "space x x": "diagnostics::Deploy",
+
+      // Git
+      "space g g": ["task::Spawn", { "task_name": "lazygit" }],
+      "space g s": "git_panel::ToggleFocus",
+      "space g l": "git_graph::Open",
       "space g d": "git::Diff",
       "space g b": "git::Blame",
-      "space g l": ["task::Spawn", { "task_name": "lazygit" }],
       "space g o": "editor::ToggleSelectedDiffHunks",
       "space g e": "editor::ExpandAllDiffHunks",
+
+      // AI
+      "space a a": "agent::ToggleFocus",
+      "space a n": "agent::NewThread",
+      "space a p": "assistant::InlineAssist",
+      "space a t": "agent::AddSelectionToThread",
+
+      // Tasks (tasks.json)
       "space r r": "task::Spawn",
       "space r d": ["task::Spawn", { "task_name": "dev (bun)" }],
       "space r t": ["task::Spawn", { "task_name": "test (bun)" }],
     },
   },
 
-  // --- Project panel (defaults cover j/k/h/l; we only add daily extras) ---
+  // --- Empty pane (leader still works with no file open) ---
+  {
+    "context": "EmptyPane || SharedScreen",
+    "bindings": {
+      "space space": "file_finder::Toggle",
+      "space f f": "file_finder::Toggle",
+      "space f r": "projects::OpenRecent",
+      "space /": "workspace::NewSearch",
+      "space e": "project_panel::ToggleFocus",
+      "space a a": "agent::ToggleFocus",
+      ":": "command_palette::Toggle",
+    },
+  },
+
+  // --- Project panel (defaults cover j/k/h/l; neo-tree-like extras) ---
   {
     "context": "ProjectPanel && not_editing",
     "bindings": {
@@ -98,7 +206,7 @@
     },
   },
 
-  // --- Git graph (defaults: j/k scroll; q closes tab — no git_graph::Close action) ---
+  // --- Git graph (defaults: j/k scroll; q closes tab, there is no git_graph::Close) ---
   {
     "context": "GitGraph && !GitGraphSearchBar",
     "bindings": {
@@ -107,7 +215,7 @@
     },
   },
 
-  // --- Agent panel — no vim_mode filter; exclude chat input so q still types in prompt ---
+  // --- Agent panel ---
   {
     "context": "AgentPanel",
     "bindings": {
@@ -117,50 +225,20 @@
       "ctrl-alt-p": "agent::ManageProfiles",
     },
   },
+  // Outside the chat input, q / space a a close the panel (q still types in the prompt).
+  // `>` binds loosest in Zed contexts, so the parentheses matter.
   {
-    "context": "(ThreadsSidebar && !Editor) || AgentPanel > Markdown",
+    "context": "(ThreadsSidebar && !Editor) || (AgentPanel > Markdown)",
     "bindings": {
       "q": "workspace::ToggleRightDock",
-      "space a": "workspace::ToggleRightDock",
+      "space a a": "workspace::ToggleRightDock",
     },
   },
   {
-    "context": "AcpThread && !AcpThread > Editor",
+    "context": "AcpThread && !Editor",
     "bindings": {
       "q": "workspace::ToggleRightDock",
-      "space a": "workspace::ToggleRightDock",
-    },
-  },
-  {
-    "context": "vim_mode == normal && !menu",
-    "bindings": {
-      "ctrl-d": [
-        "action::Sequence",
-        ["vim::ScrollDown", "editor::ScrollCursorCenter"],
-      ],
-      "ctrl-b": "workspace::ToggleLeftDock",
-      "n": [
-        "action::Sequence",
-        ["vim::MoveToNextMatch", "editor::ScrollCursorCenter"],
-      ],
-      "shift-n": [
-        "action::Sequence",
-        ["vim::MoveToPreviousMatch", "editor::ScrollCursorCenter"],
-      ],
-      "ctrl-u": [
-        "action::Sequence",
-        ["vim::ScrollUp", "editor::ScrollCursorCenter"],
-      ],
-    },
-  }, // --- Empty pane (leader still works with no file open) ---
-  {
-    "context": "EmptyPane || SharedScreen",
-    "bindings": {
-      "space space": "file_finder::Toggle",
-      "space /": "workspace::NewSearch",
-      ":": "command_palette::Toggle",
-      "space e": "project_panel::ToggleFocus",
-      "space a": "agent::ToggleFocus",
+      "space a a": "workspace::ToggleRightDock",
     },
   },
 ]

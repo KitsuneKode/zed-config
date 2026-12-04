@@ -1,96 +1,89 @@
-# Zed-first config with Vim muscle memory
+# Zed config: Cursor keys, LazyVim leader, stock Vim
 
-Personal [Zed](https://zed.dev) configuration: Vim editing habits, a small leader map, Cursor-style AI shortcuts, and native Zed workflows — not a LazyVim port.
+Personal [Zed](https://zed.dev) 1.31 configuration. The goal is one set of habits across Zed, Cursor, Devin and Neovim, so switching editors does not mean relearning keys.
 
-## Philosophy
+## Philosophy: three layers
 
-- **Zed stays Zed** — Agent Panel, Inline Assist, multibuffers, project search, Git panel, tasks, and the command palette are the main tools.
-- **Vim for editing** — modal editing, relative line numbers, and a compact `space` leader for daily actions.
-- **Small surface area** — only keybindings you use often; everything else lives in the command palette or Zed defaults.
-- **Repo-specific agents** — project behavior belongs in each repo’s `AGENTS.md` / `.rules`, not in this global config.
+| Layer | Where it comes from | Shared with |
+|-------|---------------------|-------------|
+| **Ctrl keys** | `base_keymap: "Cursor"` (VS Code meanings: `ctrl-p`, `ctrl-shift-p`, `ctrl-l`, `ctrl-k`, `ctrl-b`, `ctrl-/` ...) | Cursor, Devin, Antigravity IDE |
+| **`space` leader** | `keymap.json`, LazyVim names (`space f f`, `space b d`, `space g g`, `space a a` ...) | Neovim (LazyVim), vscode-neovim in the VS Code forks |
+| **Vim motions** | Stock Zed vim mode, not remapped (`ctrl-w hjkl`, `gc`, `]b`, `:%s`, `cx`, `gR` ...) | Everywhere |
+
+Custom bindings are kept small. Anything not bound lives in the command palette (`ctrl-shift-p`).
+
+Full key list: [Keybinds.md](Keybinds.md). Using the other editors with the same habits: [docs/cross-editor.md](docs/cross-editor.md).
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `settings.json` | Editor, Vim, theme, agent defaults |
-| `keymap.json` | Custom shortcuts (JSONC) |
-| `tasks.json` | Bun-first dev/test/build tasks |
-| `Keybinds.md` | Active bindings + removed LazyVim-style maps |
-| `docs/workflow.md` | Daily and agent workflows |
-| `docs/operating-guide.md` | How to operate this config day-to-day |
+| `settings.json` | Editor, vim, fonts, themes, agent, edit predictions |
+| `keymap.json` | The three-layer keymap (JSONC) |
+| `tasks.json` | lazygit plus Bun dev/test/build/typecheck/lint tasks |
+| `themes/` | Local theme files (`nord-theme.json`, `rxyhn-theme.json`) |
+| `Keybinds.md` | Every custom binding, grouped by layer, plus what changed |
+| `Tips.md` | Non-obvious Zed and vim tricks |
+| `docs/operating-guide.md` | Layout, daily flow, settings worth knowing |
+| `docs/workflow.md` | Editing and agent workflows |
+| `docs/cross-editor.md` | Shared setup for Cursor, Devin and Antigravity, and what was applied to Cursor and Devin |
+| `docs/vscode-forks/` | Shared keybindings (merged into Cursor and Devin) and vscode-neovim leader maps (not applied) |
 | `docs/examples/AGENTS.project.example.md` | Template for project-level agent rules |
-| `AGENTS.md` | Notes for maintainers editing this repo |
+| `AGENTS.md` | Rules for anyone (human or agent) editing this repo |
 
-## Kept from Neovim / LazyVim habits
+## What the settings do
 
-- Vim mode (`vim_mode`, relative line numbers)
-- Leader map for file finder, search, docks, LSP, tasks
-- `K` hover, `]d` / `[d` diagnostics, `]h` / `[h` hunks
-- `jk` to leave insert mode
-- `ctrl-s` save (normal) / save-after-normal (insert & visual)
-- Terminal `lazygit` task
+| Area | Value |
+|------|-------|
+| Fonts | `DankMono Nerd Font Mono` for buffer (18), terminal (17) and agent panel (17); `SF Pro Text` for the UI (17); `SF Mono` in markdown preview |
+| Theme | Dark `NvChad Tokyodark` (nvchad-theme extension), light `Catppuccin Latte` (catppuccin extension), mode dark |
+| Icons | `Warm Charmed Icons` (charmed-icons extension) |
+| Vim | `vim_mode: true`, smartcase find, relative line numbers (absolute in insert mode) |
+| Which-key | Enabled, 300 ms delay, so pausing after `space` shows the leader menu |
+| Edit predictions | On (`show_edit_predictions: true`), Zed's default provider, `allow_data_collection: "no"` |
+| Agent | External agent server `devin` (registry). Inline assistant model `opencode` / `go/deepseek-v4-pro`. Panel docked right, threads sidebar left |
+| Tool permissions | `agent.tool_permissions.default: "confirm"`, but most tools are set to `allow`: terminal, edit_file, write_file, create_directory, copy_path, fetch, search_web, skill and the context7 MCP tools. `move_path` stays `confirm`. Tools not listed fall back to `confirm` |
+| Sandbox | `agent.sandbox_permissions.allow_unsandboxed: true`, write access to `~/.npm`, network to GitHub and the npm registry |
+| Layout | Project panel and outline panel on the left, agent on the right, terminal at the bottom. Minimap `auto`, vertical scrollbar hidden |
+| Telemetry | Diagnostics and metrics off |
 
-## Intentionally not copied
+## Tasks
 
-- Telescope / Trouble / Neo-tree / Harpoon clones
-- Sneak on `s` / `S`, subword `w` / `b` / `e` / `ge`
-- `ctrl-d` / `ctrl-u` / `n` / `N` + centering via `SendKeystrokes`
-- Large `space` prefix trees (`space f f`, `space w`, `space x`, tab numbers)
-- Fragile `SendKeystrokes` chains where a native action exists
-- Remapped core Vim motions without a strong reason
+Defined in `tasks.json`. The Bun tasks need the matching script in the project's `package.json`.
 
-## Native Zed features to learn
+| Task | Command | Key |
+|------|---------|-----|
+| lazygit | `lazygit -p $ZED_WORKTREE_ROOT` | `space g g` |
+| dev (bun) | `bun run dev` | `space r d` |
+| test (bun) | `bun run test` | `space r t` |
+| build (bun) | `bun run build` | `space r r` picker |
+| typecheck (bun) | `bun run typecheck` | `space r r` picker |
+| lint (bun) | `bun run lint` | `space r r` picker |
 
-| Feature | Typical access |
-|---------|----------------|
-| Agent Panel | `space a`, `ctrl-l` |
-| Inline Assist | `ctrl-k` |
-| Multibuffers | `space /`, `space d`, references → multibuffer |
-| Project Search | `space /` |
-| File Finder | `space space` |
-| Git Panel / Project Diff / Git Graph | Command palette |
-| Tasks | `space r …` or command palette → Tasks |
-| Terminal Threads | Agent panel + terminal context |
-| Command Palette | `space ;` |
-
-## Agent setup
-
-- **Base keymap:** `Cursor` (AI-friendly defaults)
-- **Tool permissions:** `agent.tool_permissions.default` = `confirm` (prompt before tools run)
-- **Active external agents:** `cursor`, `opencode`, `claude-acp`, `codex-acp` (registry). Add others in `settings.json` if needed.
-
-## Tasks (Bun-first)
-
-Defined in `tasks.json`. Scripts must exist in the project `package.json` (e.g. `dev`, `test`, `build`, `typecheck`, `lint`).
-
-| Task | Command |
-|------|---------|
-| lazygit | `lazygit -p $ZED_WORKTREE_ROOT` |
-| dev (bun) | `bun run dev` |
-| test (bun) | `bun test` |
-| build (bun) | `bun run build` |
-| typecheck (bun) | `bun run typecheck` |
-| lint (bun) | `bun run lint` |
-
-Per-project overrides: `.zed/tasks.json` in the repo.
+Per-project tasks go in `.zed/tasks.json` inside the project.
 
 ## Install
 
 ```bash
 git clone https://github.com/KitsuneKode/zed-config.git ~/.config/zed
-# or symlink individual files
 ```
 
-Reload Zed after changes (`zed: reload` or restart).
+Zed reloads `settings.json`, `keymap.json` and `tasks.json` on save. After installing or removing extensions, restart Zed or run `zed: reload extensions`.
 
-## Validate config
+Extensions this config expects: `nvchad-theme`, `catppuccin`, `charmed-icons`. Optional: `material-icon-theme`, `react-typescript-snippets`, and the language extensions (codebook, dockerfile, git-firefly, html, lua, oxc, prisma, sql, toml).
 
-1. **Logs** — Help → Show Logs; look for JSON/keymap parse errors.
-2. **Keymap** — Command palette → `zed: open keymap` / `dev: open key context view`.
-3. **JSONC** — Comments and trailing commas are allowed; do not run strict `jq` on JSONC files without a JSONC-aware parser.
-4. **Tasks** — Every `task_name` in `keymap.json` must match a `label` in `tasks.json`.
+If DankMono does not show up, the font files are in `~/.local/share/fonts` but fontconfig has not indexed them. Run `fc-cache -f`, check with `fc-list | grep -i dank`, then restart Zed.
 
-## Theme
+## Validate
 
-Dark: **Tokyo Night**. Font: **MonoLisa**. Custom theme assets live in `themes/` (e.g. Rxyhn).
+1. **JSONC parse**: the files allow comments and trailing commas, so do not use `jq`. From the repo root:
+
+   ```bash
+   for f in settings.json keymap.json tasks.json; do
+     node -e "const fs=require('fs');new Function('return (\n'+fs.readFileSync(process.argv[1],'utf8')+'\n)')();console.log('ok',process.argv[1])" "$f" || exit 1
+   done
+   ```
+
+2. **Logs**: `tail -n 50 ~/.local/share/zed/logs/Zed.log` (or `zed: open log`) and look for keymap or settings errors.
+3. **Key contexts**: if a binding does nothing, run `dev: open key context view` with the cursor where you pressed it.
+4. **Tasks**: every `task_name` in `keymap.json` must match a `label` in `tasks.json`.
