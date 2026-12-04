@@ -1,6 +1,6 @@
 # One set of habits for Zed, Cursor, Devin and Antigravity
 
-Goal: the same keys do the same thing in every editor, so there is nothing to relearn and no fragile per-editor tricks. This page is a recommendation. Nothing here has been applied to the Cursor, Devin, Antigravity or Neovim configs.
+Goal: the same keys do the same thing in every editor, so there is nothing to relearn and no fragile per-editor tricks. The keybindings below are applied to Cursor and Devin (see "Applied to Cursor and Devin"). Antigravity and Neovim are unchanged.
 
 ## What is installed today
 
@@ -75,6 +75,7 @@ Known pitfalls and what to do:
 | Terminal toggle | `ctrl-/` | `ctrl+/` -> `workbench.action.terminal.toggleTerminal`; `<leader>ft` (extra) | `<c-/>`, `<leader>ft` |
 | Pane focus | `ctrl-h/j/k/l` (normal mode) | `workbench.action.navigateLeft/Down/Up/Right` (normal mode) | `<c-h/j/k/l>` |
 | Save from insert | `ctrl-s` | `ctrl+s` -> save + `vscode-neovim.escape` | `<c-s>` |
+| Move line / selection | `alt-j` / `alt-k` (normal, visual), `J` / `K` (visual) | same keys, sent to Neovim as `<A-j>` / `<A-k>` | `<A-j>` / `<A-k>` |
 | Leave insert | `jk` | `jk` composite key | `jk` |
 
 ### 3. One source of truth
@@ -92,6 +93,28 @@ Keep the shared VS Code pieces in one place and link them into each fork, so a f
 - **Zed**: this repo. Its `keymap.json` uses the same LazyVim names.
 
 Before symlinking, back up each fork's current file (for example `keybindings.json.bak`), because a fork can rewrite the file when you change a shortcut in its UI.
+
+## Applied to Cursor and Devin
+
+The entries from [`vscode-forks/keybindings.jsonc`](vscode-forks/keybindings.jsonc) were merged by hand into each fork's own `keybindings.json`, after the existing bindings, so nothing was symlinked and every older user binding is still there. Settings were not changed: both forks already had the vscode-neovim block from section 1.
+
+| Editor | File changed | Backup |
+|--------|--------------|--------|
+| Cursor (profile "KitsuneKode") | `~/.config/Cursor/User/profiles/-a31d786/keybindings.json` | `keybindings.json.bak-20261204-165228` next to it |
+| Devin | `~/.config/Devin - Next/User/keybindings.json` | `keybindings.json.bak-20261204-165228` next to it |
+
+Cursor's default-profile `~/.config/Cursor/User/keybindings.json` was left alone, because every workspace and empty window uses the KitsuneKode profile.
+
+Added in both: `ctrl+h/j/k/l` pane focus (normal mode, side bar, panel), `alt+j` / `alt+k` and visual `J` / `K` to move lines. Added in Cursor only: `shift+enter` in the terminal (Devin already had it). Already present in both: `ctrl+s` save and escape in insert mode, the split keys.
+
+What changed for keys that were already bound:
+
+- `ctrl+/` had `"when": "terminal.active"`, so before the first terminal existed it toggled a line comment. It now always toggles the terminal, as in Zed. Use `gcc` / `gc` to comment.
+- `ctrl+k` in vim normal mode, and in the side bar or panel, now moves focus up. In Cursor that replaces inline edit and the `ctrl+k` chords (`ctrl+k ctrl+s` and so on) in those places; in Devin it replaces `devin.prioritized.command.open` there. Both still work in insert and visual mode.
+- `ctrl+l` in normal mode moves focus right instead of opening the Cursor chat. `ctrl+j` in normal mode, the side bar or panel moves focus down instead of toggling the panel. `ctrl+h` in normal mode moves focus left instead of opening replace.
+- Visual `J` no longer joins lines and visual `K` no longer shows hover. Normal-mode `J` (join) and `K` (hover) are unchanged.
+
+To undo, copy a backup over the changed file.
 
 ### 4. What not to do
 

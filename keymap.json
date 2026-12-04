@@ -79,6 +79,9 @@
         "action::Sequence",
         ["vim::MoveToPreviousMatch", "editor::ScrollCursorCenter"],
       ],
+      // Move line down / up (LazyVim alt-j / alt-k). J (join) and K (hover) stay stock.
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
     },
   },
   {
@@ -96,6 +99,12 @@
         "action::Sequence",
         ["vim::SwitchToNormalMode", "workspace::Save"],
       ],
+      // Move the selected lines down / up. Replaces visual-mode J (join) and
+      // K (hover); normal-mode J / K stay stock. alt-j / alt-k as in LazyVim.
+      "shift-j": "editor::MoveLineDown",
+      "shift-k": "editor::MoveLineUp",
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
     },
   },
 

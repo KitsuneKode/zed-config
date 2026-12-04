@@ -26,8 +26,8 @@ Full key list: [Keybinds.md](Keybinds.md). Using the other editors with the same
 | `Tips.md` | Non-obvious Zed and vim tricks |
 | `docs/operating-guide.md` | Layout, daily flow, settings worth knowing |
 | `docs/workflow.md` | Editing and agent workflows |
-| `docs/cross-editor.md` | Recommendation for Cursor, Devin and Antigravity |
-| `docs/vscode-forks/` | Reference keybindings and vscode-neovim leader maps (not applied anywhere) |
+| `docs/cross-editor.md` | Shared setup for Cursor, Devin and Antigravity, and what was applied to Cursor and Devin |
+| `docs/vscode-forks/` | Shared keybindings (merged into Cursor and Devin) and vscode-neovim leader maps (not applied) |
 | `docs/examples/AGENTS.project.example.md` | Template for project-level agent rules |
 | `AGENTS.md` | Rules for anyone (human or agent) editing this repo |
 

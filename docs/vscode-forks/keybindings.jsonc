@@ -1,9 +1,8 @@
-// Reference only, not applied anywhere.
-//
-// Portable keybindings for Cursor, Devin and Antigravity IDE with
-// vscode-neovim, mirroring the Zed config's Ctrl layer. Copy or symlink into:
+// Shared keybindings for Cursor, Devin and Antigravity IDE with vscode-neovim,
+// mirroring the Zed config's Ctrl layer. Merged by hand (not symlinked) into:
 //   Cursor:          ~/.config/Cursor/User/profiles/-a31d786/keybindings.json
 //   Devin:           ~/.config/Devin - Next/User/keybindings.json
+// Not applied yet:
 //   Antigravity IDE: ~/.config/Antigravity IDE/User/keybindings.json
 //
 // Assumes vscode-neovim.ctrlKeysForNormalMode = ["d","u","n","i","o"], so
@@ -54,6 +53,35 @@
     "key": "ctrl+l",
     "command": "workbench.action.navigateRight",
     "when": "(sideBarFocus || panelFocus) && !inputFocus && !terminalFocus",
+  },
+
+  // --- Move lines (same keys as Zed) ---
+  // alt+j / alt+k in normal and visual mode, J / K in visual mode. Sent to
+  // Neovim, where LazyVim's own <A-j> / <A-k> maps do the move, so undo and
+  // the visual selection stay in sync. Normal-mode J (join) / K (hover) stay.
+  {
+    "key": "alt+j",
+    "command": "vscode-neovim.send",
+    "args": "<A-j>",
+    "when": "editorTextFocus && (neovim.mode == normal || neovim.mode == visual)",
+  },
+  {
+    "key": "alt+k",
+    "command": "vscode-neovim.send",
+    "args": "<A-k>",
+    "when": "editorTextFocus && (neovim.mode == normal || neovim.mode == visual)",
+  },
+  {
+    "key": "shift+j",
+    "command": "vscode-neovim.send",
+    "args": "<A-j>",
+    "when": "editorTextFocus && neovim.mode == visual",
+  },
+  {
+    "key": "shift+k",
+    "command": "vscode-neovim.send",
+    "args": "<A-k>",
+    "when": "editorTextFocus && neovim.mode == visual",
   },
 
   // --- Terminal toggle on ctrl+/ (Zed, LazyVim and the extra's <c-/>) ---

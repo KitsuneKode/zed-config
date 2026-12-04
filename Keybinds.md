@@ -33,7 +33,7 @@ From the Cursor base keymap and Zed's default keymap unless marked *custom*.
 
 In the agent panel (Cursor base keymap): `ctrl-l` / `ctrl-i` / `ctrl-w` close it, `ctrl-r` new thread, `ctrl-.` profile selector. Custom extras there: `ctrl-\` close, `ctrl-n` new thread, `ctrl-shift-h` thread history, `ctrl-alt-p` manage profiles.
 
-Edit predictions: `tab` accepts (when no completion menu is open), `alt-l` accepts, `alt-k` or `ctrl-right` accepts one word, `alt-j` or `ctrl-down` accepts one line.
+Edit predictions: `tab` accepts (when no completion menu is open), `alt-l` accepts, `alt-k` or `ctrl-right` accepts one word, `alt-j` or `ctrl-down` accepts one line. Predictions show in insert mode, so `alt-j` / `alt-k` keep these meanings there and only move lines in normal and visual mode.
 
 ## Leader layer (`space`, vim normal and visual mode)
 
@@ -117,6 +117,10 @@ With no file open (empty pane): `space space`, `space f f`, `space f r`, `space 
 | `ctrl-w v` / `ctrl-w s` | Normal | Split | stock vim |
 | `:` | Normal | Vim command line (`:w`, `:42`, `:%s/a/b/`) | stock vim |
 | `K` | Normal | Hover | stock vim |
+| `J` | Normal | Join lines | stock vim |
+| `J` / `K` | Visual | Move selected lines down / up (replaces visual join and hover) | custom |
+| `alt-j` / `alt-k` | Normal, visual | Move line or selection down / up (LazyVim) | custom |
+| `alt-down` / `alt-up` | Insert | Move line down / up | Cursor base |
 | `g d` / `g r r` / `g r n` / `g r a` | Normal | Definition / references / rename / code action | stock vim |
 | `] d` / `[ d` | Normal | Next / previous diagnostic | stock vim |
 | `] c` / `[ c` | Normal | Next / previous git hunk | stock vim |
