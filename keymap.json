@@ -8,8 +8,9 @@
 // (Zed checks negations against every parent context).
 [
   // --- Pane focus: ctrl-hjkl only in vim normal mode and non-editing panels ---
-  // In insert/visual mode the Cursor keys stay: ctrl-k = inline assist,
-  // ctrl-l = add selection to agent. Terminal keeps shell readline keys.
+  // In visual mode the Cursor keys stay: ctrl-k = inline assist,
+  // ctrl-l = add selection to agent. In insert mode stock vim owns ctrl-k
+  // (digraph); use ctrl-x ctrl-a there. Terminal keeps shell readline keys.
   // ctrl-w h/j/k/l also works everywhere vim is active (stock vim).
   {
     "context": "Editor && VimControl && vim_mode == normal && !menu && !AgentPanel && !AcpThread",

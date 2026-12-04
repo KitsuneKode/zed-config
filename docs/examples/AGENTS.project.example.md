@@ -1,4 +1,4 @@
-# Agent Instructions (example — copy into a project repo)
+# Agent Instructions (example: copy into a project repo)
 
 Place this as `AGENTS.md` (or use `.rules` / Cursor rules) **in the project repository**, not in `~/.config/zed`. Zed and Cursor agents read repo-local instructions when working in that tree.
 
@@ -8,7 +8,7 @@ Below is an example shaped for a Bun CLI project (e.g. Kunai). Adapt sections to
 
 # Agent Instructions
 
-This is **YourProject** — a terminal-first CLI. Describe what the app does in one paragraph.
+This is **YourProject**, a terminal-first CLI. Describe what the app does in one paragraph.
 
 ## Runtime
 
@@ -48,5 +48,5 @@ After editing:
 ## Usage
 
 1. Copy relevant sections into `AGENTS.md` at the project root.
-2. Keep instructions short and enforceable — agents follow explicit constraints better than long essays.
+2. Keep instructions short and enforceable. Agents follow explicit constraints better than long essays.
 3. Update when architecture or safety rules change.

@@ -1,78 +1,66 @@
 # Zed Tips & Tricks
 
-> Zed-first Vim setup — tricks and non-obvious behaviors.
-> See `Keybinds.md` (bindings) and `docs/workflow.md` (daily/agent flow).
+> Tricks and non-obvious behaviors for this vim setup.
+> See `Keybinds.md` (bindings) and `docs/workflow.md` (daily and agent flow).
 
 ---
 
-## Multibuffer — Edit Across Files at Once
+## Multibuffer: edit across files at once
 
 Zed's most unique feature. Search results open as a **live editable buffer**.
 
-1. `space s g` or `space /` → search project
-2. In results, open as multibuffer (button at top or default)
-3. Edit directly — changes apply to real files instantly
+1. `space s g` or `space /` to search the project
+2. Results show as excerpts from every matching file
+3. Edit directly; saving writes the real files
 
-**Power moves in multibuffer:**
-- `g c c` to bulk comment/uncomment across excerpts
-- Multi-cursor across all results with `g a` (select all matches)
-- `] q` / `[ q` to jump between file excerpts
-- Use it for refactoring: search a function name, rename inline everywhere
-
----
-
-## AI Slash Commands (type `/` in agent chat)
-
-| Command | What it does |
-|---------|-------------|
-| `/file` | Attach any file as context |
-| `/symbols` | All symbols from current file |
-| `/diagnostics` | Send all current errors/warnings |
-| `/selection` | Current selection |
-| `/fetch <url>` | Fetch a URL (docs, APIs, GitHub raw) |
-| `/terminal-output` | Last terminal output |
-| `/tab` | All open tabs as context |
-
-**`@` inline references** — use inside your message:
-- `@filename` — attach a specific file
-- `@symbol_name` — attach a specific function/class
-- `@diagnostics` — current errors inline
-
-**Workflow:** Before asking the agent to fix a bug, type:
-```
-/diagnostics fix these errors in @src/api.ts
-```
-Zero manual copying.
+**Power moves in a multibuffer:**
+- `g c c` to bulk comment or uncomment across excerpts
+- `g a` selects all matches of the word under the cursor (multi-cursor)
+- `g space` (or `alt-enter`) opens the excerpt under the cursor in its own file
+- Use it for refactoring: search a function name, edit it everywhere inline
+- `space x x` opens all diagnostics the same way
 
 ---
 
-## AI Inline Assist Tips (ctrl-k)
+## Agent context
 
-- Select a block of code first, then `ctrl-k` — the assistant edits only that selection
-- In terminal, `ctrl-k` opens a prompt bar — describe what command you need, it writes it, `ctrl-enter` to run
-- In insert mode, `ctrl-k` triggers mid-typing — useful for "complete this function"
-- After inline edit, `Tab` accepts, `Escape` rejects
+Type `@` in the agent chat to attach context: files, symbols, earlier threads, rules or fetched URLs. The exact list depends on the agent; the external `devin` agent may also offer its own `/` commands.
+
+**Workflow:** select the code in visual mode, `space a t` (or `ctrl-l`) to add it to the thread, then describe the fix. No manual copying.
+
+When the agent edits files, `ctrl-enter` keeps all changes and `ctrl-backspace` rejects them in the diff view (Cursor base keymap).
 
 ---
 
-## Vim Tricks You Might Miss
+## Inline assist tips
 
-### `cx` — Exchange / Swap two regions
+- Select a block in visual mode, then `ctrl-k`: the assistant edits only that selection
+- In normal mode use `space a p` (`ctrl-k` moves panes there)
+- In insert mode use `ctrl-x ctrl-a` (`ctrl-k` is the vim digraph key there)
+- In the terminal, `ctrl-k` opens a prompt bar: describe the command you need and it writes it
+- With several assists open, `ctrl-[` / `ctrl-]` cycle between them
+
+---
+
+## Vim tricks you might miss
+
+### `cx`: exchange two regions
 ```
 cx iw    → mark first word (cursor stays)
 cx iw    → on second word → they swap positions
+cxc      → clear a pending exchange
 ```
 Works with any motion: `cx i(`, `cx as`, etc. No register juggling.
 
-### `gR` — Replace with register (paste without losing clipboard)
+### `gR`: replace with register (paste without losing the clipboard)
 ```
 yiw           → yank word A
-viw gR        → replace word B with A — clipboard still has A
+viw gR        → replace word B with A, clipboard still has A
 viw gR        → replace word C too
 ```
 Normal `p` in visual would overwrite your clipboard. `gR` doesn't.
 
-### `g c` — Comment as a text object/motion
+### `g c`: comment as an operator
 ```
 g c c         → toggle comment current line
 g c j         → comment current + next line
@@ -89,7 +77,7 @@ A             → append at end of each line
 ```
 Use for: adding prefixes, aligning assignments, bulk editing structured data.
 
-### Marks — instant bookmarks within session
+### Marks: instant bookmarks within a session
 ```
 m a           → set mark 'a' at cursor
 ' a           → jump to mark 'a'
@@ -98,40 +86,43 @@ m a           → set mark 'a' at cursor
 ```
 Best use: `m a` at a reference location, go explore, `' a` to return.
 
-### `*` and `#` — search current word
+### `*` and `#`: search the current word
 ```
 *             → search forward for word under cursor
 #             → search backward
 ```
-Then `n` / `N` to navigate. Combine with `g a` (select all matches) for multi-cursor rename.
+Then `n` / `N` to navigate (this config recentres after each jump). Combine with `g a` for a multi-cursor rename.
 
-### `%` — jump between matching brackets
+### `%`: jump between matching brackets
 Works on `()`, `[]`, `{}`, and HTML tags.
 
-### `g ;` / `g ,` — jump through change history
-Navigate to where you were last editing without using marks.
+### `g ;` / `g ,`: jump through change history
+Go back to where you were last editing without using marks.
+
+### `ctrl-o` / `ctrl-i`: jump list
+Back and forward through jumps, across files.
 
 ---
 
-## Git Panel (native — faster than lazygit for daily work)
+## Git panel (native, faster than lazygit for daily work)
 
-- **Stage hunks, not whole files**: In the gutter, click the colored bar next to a change → stage just that hunk
-- **Inline blame**: Already enabled — hover over the blame text to see full commit message + author
-- `] h` / `[ h` → jump between hunks without leaving the editor
-- `space g h r` → restore (revert) current hunk
-- `space g h R` → restore entire file
-- `space g h d` → expand all diff hunks inline
-- `:G` in vim command mode → open git panel
+- **Stage hunks, not whole files**: in the gutter, click the coloured bar next to a change to stage just that hunk
+- **Inline blame**: on by default; hover the blame text for the full commit message. `space g b` opens full blame
+- `] c` / `[ c` jump between hunks without leaving the editor
+- `d p` restores (reverts) the hunk under the cursor
+- `d o` toggles the inline diff for the hunk, `space g e` expands all hunks
+- `d u` stages the hunk and moves to the next one
+- `space g s` (or `:G`) opens the git panel; inside it `space` or `x` stages, `q` leaves
 
 **Workflow for quick commits:**
-1. `] h` to review each change
-2. `space g h r` to discard junk hunks
-3. `:G` → stage + commit in the panel
-4. Save lazygit (`space g` or `space r r`) for rebases, stashes, complex history
+1. `] c` to review each change
+2. `d p` to discard junk hunks
+3. `space g s` to stage and commit in the panel
+4. Save lazygit (`space g g`) for rebases, stashes and complex history
 
 ---
 
-## Per-Project Config — `.zed/` Folder
+## Per-project config: `.zed/` folder
 
 Create in any project root:
 
@@ -166,36 +157,38 @@ Commit `.zed/` to the repo so teammates get the same config automatically.
 
 ---
 
-## Edit Predictions (AI ghost text — you just enabled it)
+## Edit predictions (AI ghost text, enabled in this config)
 
 | Key | Action |
 |-----|--------|
-| `Tab` | Accept full prediction |
-| `ctrl-→` | Accept one word at a time |
-| `Escape` | Dismiss |
+| `tab` | Accept full prediction (when no completion menu is open) |
+| `alt-l` | Accept full prediction (always works) |
+| `alt-k` or `ctrl-right` | Accept one word |
+| `alt-j` or `ctrl-down` | Accept one line |
+| `escape` | Leave insert mode, which dismisses it |
 
 **When it shines:**
 - After making a change, it predicts the *next* logical edit nearby
 - Writing repetitive code (array entries, object keys, similar functions)
-- It's not just autocomplete — it understands the edit context
+- It understands the edit you just made, not only the text before the cursor
 
-**Tip:** If it's showing when you don't want it, `space u i` toggles inlay hints off temporarily (different from predictions but useful to know).
+**Tip:** to turn predictions off for one language, add `"show_edit_predictions": false` under that language in `languages` in `settings.json`.
 
 ---
 
-## SSH Remote Development
+## SSH remote development
 
 ```bash
 zed ssh://user@hostname
 zed ssh://user@hostname/path/to/project
 ```
 
-Full editor on remote — LSP, file tree, terminal, AI, git all work natively.
+Full editor on the remote: LSP, file tree, terminal, AI and git all work.
 No extension, no port forwarding, no VS Code server setup.
 
 ---
 
-## Collaboration (Pair Programming)
+## Collaboration (pair programming)
 
 `ctrl-shift-p` → `collab: share project`
 
@@ -206,44 +199,45 @@ No extension, no port forwarding, no VS Code server setup.
 
 ---
 
-## Project Panel Tips (your neo-tree setup)
+## Project panel tips (neo-tree style)
 
-- `/` in the panel → search/filter files in current directory
-- `-` → go up to parent directory
-- `space e` from anywhere → toggle and focus panel simultaneously
+- `/` in the panel searches inside the selected directory
+- `-` goes up to the parent directory
+- `space e` from anywhere focuses the panel; `space e` inside it closes it
+- `a` / `A` new file / directory, `r` rename, `d` delete
 - The panel respects `.gitignore` automatically
 
 ---
 
-## Useful Ex Commands (vim `:` mode)
+## Useful ex commands (vim `:` mode)
 
 | Command | Action |
 |---------|--------|
 | `:E` or `:Explore` | Open project panel |
-| `:G` | Open git panel |
-| `:AI` | Open AI panel |
-| `:term` | Open terminal |
+| `:G` or `:Git` | Open git panel |
+| `:AI` | Open agent panel |
+| `:term` | Toggle terminal |
 | `:vs` / `:sp` | Vertical / horizontal split |
 | `:<number>` | Jump to line number |
-| `:%s/foo/bar/` | Substitute (global by default in Zed) |
+| `:%s/foo/bar/g` | Substitute |
 | `:sort` | Sort selected lines |
 | `:join` or `:j` | Join lines |
 
 ---
 
-## Which-Key (you have it enabled)
+## Which-key (enabled)
 
-Press `space` in normal mode and wait — a popup shows all your leader bindings.
-Same works for `]`, `[`, `g`, `z` — press and pause to see what's available.
+Press `space` in normal mode and wait 300 ms: a popup shows all leader bindings.
+Same works for `]`, `[`, `g`, `z`: press and pause to see what's available.
 Great for discovering Zed's built-in vim defaults you haven't memorized yet.
 
 ---
 
-## Things Worth Exploring Later
+## Things worth exploring later
 
-- **Jupyter notebooks** — Zed supports `.ipynb` if you work with Python/data
-- **DAP debugger** — built-in debug adapter, no extension needed for most languages
-- **Zed extensions page** — check monthly, ecosystem is growing fast
-- **`zed .`** from terminal — open current directory instantly
-- **Multiple project roots** — drag a second folder into the sidebar for monorepo work
-- **`ctrl-shift-p` → `dev: open key context view`** — shows active contexts at cursor, useful for debugging why a keybind isn't working
+- **Jupyter notebooks**: Zed supports `.ipynb` if you work with Python or data
+- **Debugger**: built-in debug adapter support, `ctrl-shift-d` opens the debug panel
+- **Extensions page**: check monthly, the ecosystem is growing fast
+- **`zed .`** from a terminal opens the current directory
+- **Multiple project roots**: drag a second folder into the project panel for monorepo work
+- **`ctrl-shift-p` → `dev: open key context view`** shows the active contexts at the cursor, useful when a keybinding isn't working

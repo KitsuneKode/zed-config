@@ -1,108 +1,90 @@
 # How to operate this config
 
-Quick reference for what you have **after** the lean pass. Reload Zed after pulling changes.
-
-## Reference keymaps (not loaded until you copy)
-
-| File | Contents |
-|------|----------|
-| `keymap.json` | Active config |
-| `keymap.original.json` | Full pre-restructure map (~412 lines) |
-| `ar-keymap.json` | Lean zed-first map |
-
-```bash
-cp keymap.original.json keymap.json   # try old bindings
-cp ar-keymap.json keymap.json          # try lean map
-git checkout keymap.json             # restore committed baseline
-```
+Day-to-day reference. Zed reloads the config files on save; restart Zed after changing extensions.
 
 ## Layout
 
-| Side | Panel |
-|------|--------|
-| Left | Project tree, outline (button visible), Git panel |
-| Center | Editor |
-| Right | Agent panel |
-| Bottom | Terminal (`` ctrl-` `` or `space t`) |
+| Side | Panel | Open with |
+|------|-------|-----------|
+| Left | Project panel, outline panel, git panel, agent threads sidebar | `space e`, `space g s`, `ctrl-b` (toggle left dock) |
+| Center | Editors | |
+| Right | Agent panel | `space a a`, `ctrl-i` |
+| Bottom | Terminal | `ctrl-/` or `` ctrl-` `` |
+
+Move between panes with `ctrl-h/j/k/l` in vim normal mode (or `ctrl-w h/j/k/l`).
 
 ## Daily flow
 
-1. **Open** — `space space` (file finder) or `ctrl-shift-o` (recent projects).
-2. **Search project** — `space /` → edit in multibuffer.
-3. **Edit** — Vim as usual; `jk` leaves insert; `ctrl-s` saves.
-4. **Errors** — `] d` / `[ d` in file; `space d` for all diagnostics in multibuffer.
-5. **Run** — `space r d` dev server; `space r t` tests; `space r r` for build/lint/typecheck/lazygit list.
-6. **AI** — `ctrl-k` small edit; `space a` / `ctrl-l` agent panel; `ctrl-shift-l` send selection.
-7. **Git** — Git panel (left) for stage/commit; `space g` lazygit when you need history/rebase; palette → `git: diff` for project diff.
-8. **Anything else** — `space ;` command palette.
+1. **Open**: `space space` or `ctrl-p` for files, `space f r` for recent projects.
+2. **Search the project**: `space /` (or `space s g`). Results open as an editable multibuffer.
+3. **Edit**: vim as usual. `jk` leaves insert mode, `ctrl-s` saves from any mode.
+4. **Errors**: `] d` / `[ d` in the file, `space x x` for every diagnostic in one multibuffer.
+5. **Code**: `space c a` code action, `space c r` rename, `space c f` format, `space s s` symbols.
+6. **Run**: `space r d` dev server, `space r t` tests, `space r r` for the rest (build, typecheck, lint).
+7. **AI**: select in visual mode and press `ctrl-k` for a small edit (or `space a p`). `space a a` opens the agent panel, `space a t` (or `ctrl-l` in visual mode) sends the selection to the thread.
+8. **Git**: `space g s` git panel to stage and commit, `space g d` project diff, `space g l` git graph, `space g g` lazygit for rebases and stashes.
+9. **Anything else**: `ctrl-shift-p` command palette. `:` is the vim command line.
 
-## AI keys (one job each)
+## AI keys
 
 | Key | Job |
 |-----|-----|
-| `ctrl-k` | Inline assist (selection or prompt) |
-| `ctrl-l` | Toggle agent panel |
-| `ctrl-shift-l` | Add selection to current thread |
+| `ctrl-k` (visual mode, terminal), `space a p`, `ctrl-x ctrl-a` (insert) | Inline assist |
+| `space a a`, `ctrl-i` | Agent panel |
+| `space a n` | New thread |
+| `space a t`, `ctrl-l` (visual mode), `ctrl-shift-l` | Add selection to the thread |
+| `tab`, `alt-l` | Accept edit prediction |
 
-No `ctrl-i` — same as `ctrl-k`, removed to avoid duplicate.
+`ctrl-k` and `ctrl-l` move panes in normal mode, so use visual mode or the leader for AI there.
+
+## Agent setup
+
+- External agent server: `devin` (from the registry). Zed's own agent and models are also available in the panel.
+- Inline assist uses `opencode` / `go/deepseek-v4-pro`.
+- Tool permissions: the default is `confirm`, but terminal, edit_file, write_file, create_directory, copy_path, fetch, search_web, skill and the context7 MCP tools are set to `allow`. `move_path` and any unlisted tool ask first.
+- Sandbox: `allow_unsandboxed: true`, with write access to `~/.npm` and network access to GitHub and the npm registry.
+
+Because most tools run without asking, review the diff before you keep it and commit before large agent runs so you can roll back.
 
 ## Tasks
 
 | Key | Runs |
 |-----|------|
-| `space r d` | `bun run dev` (terminal, stays open) |
-| `space r t` | `bun test` |
-| `space r r` | Menu: build, lint, typecheck, lazygit, … |
-| `space g` | lazygit |
+| `space g g` | lazygit (new terminal, closes on success) |
+| `space r d` | `bun run dev` (own terminal, stays open) |
+| `space r t` | `bun run test` |
+| `space r r` | Picker: build, typecheck, lint, lazygit, dev, test |
 
-Scripts must exist in the project `package.json`. Non-Bun repos: use `space r r` or add `.zed/tasks.json` in the project.
+The Bun scripts must exist in the project's `package.json`. For other stacks add `.zed/tasks.json` in the project.
 
-## Pane focus
-
-| Key | Direction |
-|-----|-----------|
-| `ctrl-h` | Left |
-| `ctrl-j` | Down |
-| `ctrl-shift-k` | Up |
-
-**Right pane:** command palette → `pane: focus right` (no `ctrl-l` — that’s agent).
-
-## External agents (all four enabled)
-
-In the agent panel, pick provider/thread:
-
-- **cursor**
-- **opencode** (default model in settings)
-- **claude-acp**
-- **codex-acp**
-
-Tool runs ask for confirmation (`agent.tool_permissions.default: confirm`).
-
-## Settings behavior worth knowing
+## Settings worth knowing
 
 | Setting | Effect |
 |---------|--------|
-| `format_on_save: lsp` | Format via LSP/formatter, not forced Prettier everywhere |
-| Markdown | No edit predictions; no trim trailing whitespace on save |
-| Terminal | Bar cursor; shape can follow shell when supported |
-| Minimap | Off; scrollbar auto |
-| Outline | Button shown on left |
+| `show_edit_predictions: true` | Ghost-text predictions on, data collection off |
+| `format_on_save` | Not set, so Zed's default applies (format on save is on) |
+| `soft_wrap: editor_width` | Long lines wrap at the window edge |
+| Minimap | `show: auto`, thumb always visible |
+| Scrollbar | Vertical hidden, horizontal shown |
+| `inlay_hints`, `code_lens`, inline diagnostics | On |
+| `sticky_scroll`, `colorize_brackets` | On |
+| Terminal | DankMono 17, bar cursor, blinking |
 
-## Native Zed features (palette, not keybound)
+## Native features without a custom key
 
-| Want | Palette command |
-|------|-----------------|
-| Git graph | `git graph` |
-| Project diff | `git: diff` |
-| Find references | `find all references` |
-| Go to definition | `go to definition` |
-| Focus right pane | `pane: focus right` |
-| Format now | `format` |
+| Want | How |
+|------|-----|
+| Go to definition / references | `g d` / `g r r` (stock vim) |
+| Next / previous git hunk | `] c` / `[ c` |
+| Restore a hunk | `d p` (stock vim) |
+| Outline panel | `ctrl-shift-b` |
+| Debug panel | `ctrl-shift-d` |
 
 ## Troubleshooting
 
-- Binding dead? `dev: open key context view` at cursor.
-- Parse errors? Help → Show Logs.
-- Task missing? Label in `tasks.json` must match `task_name` in keymap exactly.
+- Binding does nothing: `dev: open key context view` at the cursor.
+- Parse or keymap errors: `tail -n 50 ~/.local/share/zed/logs/Zed.log`.
+- Task not found: the `label` in `tasks.json` must match the `task_name` in `keymap.json` exactly.
+- DankMono missing: `fc-cache -f`, then restart Zed.
 
-See also: `Keybinds.md`, `docs/workflow.md`.
+See also: [Keybinds.md](../Keybinds.md), [workflow.md](workflow.md), [cross-editor.md](cross-editor.md).

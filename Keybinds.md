@@ -1,107 +1,185 @@
 # Keybindings
 
-Zed-first map with Vim muscle memory. `base_keymap: Cursor` still applies for unlisted defaults.
+Three layers: Ctrl keys from `base_keymap: "Cursor"`, a `space` leader with LazyVim names, and stock Zed vim. Only the first two are written in `keymap.json`; the rest are Zed defaults.
 
-Run `zed: open default keymap` for the full built-in list.
+Full built-in list: `zed: open default keymap`. Why a key does nothing: `dev: open key context view`.
 
-## AI / Agent
+## Ctrl layer (Cursor / VS Code)
 
-| Key | Context | Action |
-|-----|---------|--------|
-| `ctrl-k` | Normal / Insert / Visual / Terminal / Editor | Inline assist |
-| `ctrl-l` | Normal / Insert | Toggle agent panel |
-| `ctrl-shift-l` | Editor / Visual | Add selection to agent thread |
-| `ctrl-shift-a` | Editor | Select all matches |
-| `space a` | Vim leader | Toggle right dock (agent) |
-| `ctrl-\` | AgentPanel | Close agent panel |
-| `ctrl-n` | AgentPanel | New thread |
-| `ctrl-shift-h` | AgentPanel | Thread history |
-| `ctrl-alt-p` | AgentPanel | Manage profiles |
+From the Cursor base keymap and Zed's default keymap unless marked *custom*.
 
-## Panes & docks
+| Key | Where | Action |
+|-----|-------|--------|
+| `ctrl-p` | Anywhere | File finder |
+| `ctrl-shift-p` | Anywhere | Command palette |
+| `ctrl-shift-f` | Anywhere | Project search |
+| `ctrl-shift-e` | Anywhere | Project panel |
+| `ctrl-shift-g` | Anywhere | Git panel |
+| `ctrl-shift-m` | Anywhere | Diagnostics |
+| `ctrl-tab` | Anywhere | Tab switcher |
+| `alt-ctrl-o` | Anywhere | Recent projects |
+| `` ctrl-` `` | Anywhere | Toggle terminal |
+| `ctrl-/` | Workspace, editor, terminal (*custom*) | Toggle terminal (same as Cursor, Devin, LazyVim) |
+| `ctrl-/` | Agent panel | Model selector (Cursor base keymap) |
+| `ctrl-i` | Insert mode, panels | Toggle agent panel focus |
+| `ctrl-l` | Visual / insert mode, panels | Add selection to agent thread (editor) or toggle agent focus (elsewhere) |
+| `ctrl-shift-l` | Editor | Add selection to agent thread |
+| `ctrl-k` | Visual mode, terminal | Inline assist |
+| `ctrl-x ctrl-a` | Insert mode (stock vim) | Inline assist |
+| `ctrl-b` | Normal mode (*custom*) | Toggle left dock |
+| `ctrl-s` | Normal (*custom*) | Save |
+| `ctrl-s` | Insert / visual (*custom*) | Back to normal, then save |
+| `ctrl-h` / `ctrl-j` / `ctrl-k` / `ctrl-l` | Vim normal mode, project / outline / git panel lists (*custom*) | Focus pane left / down / up / right |
 
-| Key | Context | Action |
-|-----|---------|--------|
-| `ctrl-h` | Dock / Terminal / Editor | Focus pane left |
-| `ctrl-j` | Dock / Terminal / Editor | Focus pane down |
-| `ctrl-shift-k` | Dock / Terminal / Editor | Focus pane up |
-| `` ctrl-` `` | Workspace / Editor / Terminal | Toggle bottom dock (terminal) |
-| `space e` | Vim leader / empty pane | Toggle left dock (project) |
-| `space t` | Vim leader | Toggle bottom dock |
-| `space a` | Vim leader | Toggle right dock (agent) |
+In the agent panel (Cursor base keymap): `ctrl-l` / `ctrl-i` / `ctrl-w` close it, `ctrl-r` new thread, `ctrl-.` profile selector. Custom extras there: `ctrl-\` close, `ctrl-n` new thread, `ctrl-shift-h` thread history, `ctrl-alt-p` manage profiles.
 
-**Pane right:** no dedicated key (`ctrl-l` is agent). Use command palette → `pane: focus right` or click the pane.
+Edit predictions: `tab` accepts (when no completion menu is open), `alt-l` accepts, `alt-k` or `ctrl-right` accepts one word, `alt-j` or `ctrl-down` accepts one line.
 
-## Leader (`space`)
+## Leader layer (`space`, vim normal and visual mode)
+
+Pause after `space` and which-key shows this list.
+
+### Files and search
 
 | Key | Action |
 |-----|--------|
 | `space space` | File finder |
+| `space f f` | File finder |
+| `space f r` | Recent projects |
 | `space /` | Project search |
-| `space e` | Project panel (left) |
-| `space a` | Agent panel (right) |
-| `space t` | Terminal (bottom) |
-| `space ;` | Command palette |
+| `space s g` | Project search |
+| `space ,` | Tab switcher |
+| `space e` | Project panel (focus; `space e` again inside the panel closes it) |
+| `space f t` | New terminal (bottom dock) |
+| `space f T` | New terminal in the center pane |
+
+### Buffers and windows
+
+| Key | Action |
+|-----|--------|
+| `space b d` | Close tab |
+| `space b o` | Close other tabs |
+| `space \|` | Split right |
+| `space -` | Split down |
+
+### Code
+
+| Key | Action |
+|-----|--------|
 | `space c a` | Code actions |
-| `space c r` | Rename |
-| `space d` | Diagnostics (multibuffer) |
-| `space g` | Task: lazygit |
-| `space r r` | Task picker (build, lint, typecheck, …) |
-| `space r d` | Task: dev (bun) |
-| `space r t` | Task: test (bun) |
+| `space c r` | Rename symbol |
+| `space c f` | Format |
+| `space s s` | Symbols in file (outline) |
+| `space s S` | Symbols in project |
+| `space x x` | Diagnostics (multibuffer) |
 
-Format on save uses LSP — no `space c f` binding.
-
-## LSP / Git in editor
+### Git
 
 | Key | Action |
 |-----|--------|
-| `K` | Hover |
-| `] d` / `[ d` | Next / previous diagnostic |
-| `] h` / `[ h` | Next / previous hunk |
+| `space g g` | lazygit (task) |
+| `space g s` | Git panel |
+| `space g l` | Git graph |
+| `space g d` | Project diff |
+| `space g b` | Blame |
+| `space g o` | Toggle diff hunks under the cursor |
+| `space g e` | Expand all diff hunks |
 
-## Insert / visual / save
-
-| Key | Context | Action |
-|-----|---------|--------|
-| `j k` | Insert | Escape to normal |
-| `ctrl-s` | Normal | Save |
-| `ctrl-s` | Insert / Visual | Normal then save |
-| `shift-j` / `shift-k` | Visual | Move line down / up |
-
-## Project panel
+### AI
 
 | Key | Action |
 |-----|--------|
-| `j` / `k` | Next / previous |
-| `h` / `l` | Collapse / expand |
-| `enter` | Open file |
-| `a` / `shift-a` | New file / directory |
-| `r` / `d` | Rename / delete |
-| `q` / `escape` | Close dock / unfocus |
+| `space a a` | Agent panel (also closes it when the panel is focused outside the chat input) |
+| `space a n` | New agent thread |
+| `space a p` | Inline assist |
+| `space a t` | Add selection to agent thread (works from visual mode) |
 
-## Global
+### Tasks
 
 | Key | Action |
 |-----|--------|
-| `ctrl-shift-o` | Recent projects |
-| `ctrl-c` / `ctrl-v` / `ctrl-x` / `ctrl-a` | Copy / paste / cut / select all |
+| `space r r` | Task picker (build, typecheck, lint, lazygit ...) |
+| `space r d` | dev (bun) |
+| `space r t` | test (bun) |
 
-## Via task picker only (`space r r`)
+With no file open (empty pane): `space space`, `space f f`, `space f r`, `space /`, `space e`, `space a a` still work, and `:` opens the command palette.
 
-| Task label | Command |
-|------------|---------|
-| build (bun) | `bun run build` |
-| lint (bun) | `bun run lint` |
-| typecheck (bun) | `bun run typecheck` |
+## Vim extras
 
-## Removed (use palette / picker instead)
+| Key | Mode | Action | Source |
+|-----|------|--------|--------|
+| `j k` | Insert | Back to normal mode | custom |
+| `ctrl-d` / `ctrl-u` | Normal | Half page down / up, then centre | custom |
+| `n` / `N` | Normal | Next / previous match, then centre | custom |
+| `H` / `L` | Normal, visual | Previous / next tab | custom |
+| `] b` / `[ b` | Normal | Next / previous tab | stock vim |
+| `ctrl-w h/j/k/l` | Normal | Focus pane | stock vim |
+| `ctrl-w v` / `ctrl-w s` | Normal | Split | stock vim |
+| `:` | Normal | Vim command line (`:w`, `:42`, `:%s/a/b/`) | stock vim |
+| `K` | Normal | Hover | stock vim |
+| `g d` / `g r r` / `g r n` / `g r a` | Normal | Definition / references / rename / code action | stock vim |
+| `] d` / `[ d` | Normal | Next / previous diagnostic | stock vim |
+| `] c` / `[ c` | Normal | Next / previous git hunk | stock vim |
+| `g c c` / `g c` | Normal / visual | Toggle comment | stock vim |
 
-| Was | Use instead |
-|-----|-------------|
-| `space f` | `space space` (file finder) |
-| `ctrl-i` | `ctrl-k` (inline assist) |
-| `ctrl-/` | `` ctrl-` `` (bottom dock) |
-| `ctrl-l` pane right | Palette: focus right pane |
-| `space r b/l/c` | `space r r` task picker |
-| `space c f` | Format on save (`format_on_save: lsp`) |
+## Panels
+
+### Project panel (focused, not renaming)
+
+| Key | Action | Source |
+|-----|--------|--------|
+| `j` / `k`, `h` / `l` | Move, collapse / expand | stock vim |
+| `-` | Select parent directory | stock vim |
+| `a` / `A` | New file / new directory | custom |
+| `r` / `d` | Rename / delete | custom |
+| `x` / `y` / `p` | Cut / copy / paste | custom |
+| `/` | Search inside the selected directory | custom |
+| `V` / `H` | Open in vertical / horizontal split | custom |
+| `q` / `escape` | Leave the panel | custom |
+| `space e` | Close the panel | custom |
+| `:` | Command palette | custom |
+
+### Git panel
+
+| Key | Action | Source |
+|-----|--------|--------|
+| `j` / `k` | Move | stock |
+| `space` / `x` | Stage or unstage | stock |
+| `q` | Leave the panel | custom |
+
+### Git graph
+
+| Key | Action |
+|-----|--------|
+| `q` / `escape` | Close the graph tab |
+
+### Agent panel
+
+| Key | Where | Action |
+|-----|-------|--------|
+| `q` / `space a a` | Thread view or sidebar, not the chat input | Close the panel |
+| `ctrl-\` | Anywhere in the panel | Close the panel |
+| `ctrl-n` / `ctrl-r` | Anywhere in the panel | New thread |
+| `ctrl-shift-h` | Anywhere in the panel | Thread history |
+| `ctrl-alt-p` | Anywhere in the panel | Manage profiles |
+| `ctrl-/` | Anywhere in the panel | Model selector |
+
+## Changed in this pass
+
+| Old | New |
+|-----|-----|
+| `space a` | `space a a` |
+| `space d` (diagnostics) | `space x x` |
+| `space t t` / `space t f` (terminal) | `space f t` / `space f T` |
+| `space g g` (git panel) | `space g s` |
+| `space g l` (lazygit) | `space g g` |
+| `space g h` (git graph) | `space g l` |
+| `:` (command palette) | `:` is the vim command line; palette is `ctrl-shift-p` |
+| `ctrl-h/j/k/l` in every context | Only vim normal mode and panel lists; terminal and insert mode get their usual keys back |
+
+## Known trade-offs
+
+- In normal mode `ctrl-k` and `ctrl-l` move between panes. For AI use visual mode (`ctrl-k` inline assist, `ctrl-l` add selection) or the leader (`space a p`, `space a t`).
+- In insert mode `ctrl-k` is vim's digraph key, not inline assist. Use `ctrl-x ctrl-a` or leave insert mode first.
+- `ctrl-b` toggles the left dock in normal mode, so it no longer pages up. Use `ctrl-u`.
+- `j` in insert mode waits briefly to see if `k` follows (the `jk` escape).
